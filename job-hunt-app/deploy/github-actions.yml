@@ -1,0 +1,76 @@
+# Runs the job-hunt pipeline every day on GitHub's servers - no NAS or
+# always-on computer needed. See SCHEDULING.md, option D.
+#
+# To use it: copy this file to .github/workflows/job-hunt.yml at the ROOT of
+# your own (private) copy of the repo, add the secrets listed below under
+# Settings -> Secrets and variables -> Actions, then run it once by hand from
+# the Actions tab ("Run workflow").
+#
+# Secrets:  ANTHROPIC_API_KEY (required), ADZUNA_APP_ID, ADZUNA_APP_KEY,
+#           RESEND_API_KEY, EMAIL_TO
+# Variables (optional): TRACKER_URL, TZ (e.g. Europe/London)
+
+name: job-hunt daily
+
+on:
+  schedule:
+    - cron: "0 23 * * *"   # 23:00 UTC every day - adjust for your timezone
+  workflow_dispatch: {}
+
+permissions:
+  contents: write          # lets the run commit its results back to the repo
+
+concurrency: job-hunt
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: job-hunt-app
+    env:
+      CLAUDE_PROVIDER: api
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+      ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      EMAIL_TO: ${{ secrets.EMAIL_TO }}
+      TRACKER_URL: ${{ vars.TRACKER_URL }}
+      TZ: ${{ vars.TZ || 'UTC' }}
+      GITHUB_REPO: ${{ github.repository }}
+      GIT_AUTHOR_NAME: Job Hunt Automation
+      GIT_AUTHOR_EMAIL: job-hunt-automation@users.noreply.github.com
+      GIT_COMMITTER_NAME: Job Hunt Automation
+      GIT_COMMITTER_EMAIL: job-hunt-automation@users.noreply.github.com
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: job-hunt-app/requirements.txt
+
+      - run: pip install -r requirements.txt
+
+      # The SQLite database remembers which jobs were already seen and scored.
+      # It isn't committed, so it's carried between runs in the Actions cache.
+      - uses: actions/cache/restore@v4
+        with:
+          path: job-hunt-app/data
+          key: job-hunt-db-${{ github.run_id }}
+          restore-keys: job-hunt-db-
+
+      - name: Run pipeline
+        run: python -m app.runner
+
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: job-hunt-app/data
+          key: job-hunt-db-${{ github.run_id }}
+
+      - name: Send email digest
+        if: always()
+        run: python -m app.send_digest

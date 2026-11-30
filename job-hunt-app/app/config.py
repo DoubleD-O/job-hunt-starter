@@ -71,6 +71,7 @@ class Settings:
     email_to: str | None = None
     email_from: str = DEFAULT_EMAIL_FROM
     tracker_url: str | None = None
+    git_push: bool = True
 
     @classmethod
     def load(cls) -> "Settings":
@@ -91,6 +92,7 @@ class Settings:
             email_to=os.environ.get("EMAIL_TO"),
             email_from=os.environ.get("EMAIL_FROM", DEFAULT_EMAIL_FROM),
             tracker_url=os.environ.get("TRACKER_URL") or None,
+            git_push=os.environ.get("GIT_PUSH", "true").strip().lower() not in ("false", "0", "no", "off"),
         )
 
     def validate_for_run(self, dry_run: bool = False) -> list[str]:
@@ -100,7 +102,7 @@ class Settings:
         if not dry_run and self.claude_provider == "api" and not self.anthropic_api_key:
             problems.append("ANTHROPIC_API_KEY is not set (required for job "
                              "matching / resume generation via the API provider)")
-        if not dry_run and not self.github_repo:
+        if not dry_run and self.git_push and not self.github_repo:
             problems.append("GITHUB_REPO is not set (required to push results)")
         if not dry_run and not (self.resend_api_key and self.email_to):
             problems.append("RESEND_API_KEY / EMAIL_TO not set - daily email digest will be skipped")

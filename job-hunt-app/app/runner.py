@@ -226,6 +226,8 @@ def run(dry_run: bool, limit: int | None = None) -> int:
     # --- Git commit/push ---
     if dry_run:
         log.info("dry-run: not committing or pushing to git")
+    elif not settings.git_push:
+        log.info("GIT_PUSH=false: results kept locally, not committing or pushing")
     elif not changed_paths:
         log.info("no meaningful changes this run - not committing")
     else:

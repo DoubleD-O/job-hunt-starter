@@ -126,31 +126,19 @@ pipeline runs overnight.
    ```bash
    python -m app.send_digest --test
    ```
-4. Schedule `scripts/run.sh` (the pipeline, e.g. 01:00) and
-   `scripts/send_digest.sh` (the email, e.g. 07:00). Example crontab:
-   ```
-   0 1 * * * bash /path/to/job-hunt-starter/job-hunt-app/scripts/run.sh >> /path/to/job-hunt-starter/job-hunt-app/logs/cron.log 2>&1
-   0 7 * * * bash /path/to/job-hunt-starter/job-hunt-app/scripts/send_digest.sh >> /path/to/job-hunt-starter/job-hunt-app/logs/cron.log 2>&1
-   ```
-   No Docker? Run `python -m app.runner` and `python -m app.send_digest`
-   from this folder (with the venv's python) on the same schedule instead.
+4. Schedule the daily run (e.g. 01:00) and the email (e.g. 07:00) - see
+   [SCHEDULING.md](SCHEDULING.md) for your setup.
 
 **Linking the tracker.** If you publish your Job Hunt HQ tracker as a
 claude.ai artifact (the `update-tracker` skill at the repo root does this),
 put its link in `TRACKER_URL` and every email ends with a link to it.
 
+## Scheduling it
 
-
-See `scripts/install.sh` for a step-by-step walkthrough (it explains rather
-than executes). Summary:
-
-1. Set up `.env` and `secrets/github_deploy_key`.
-2. `docker compose build`
-3. `bash scripts/healthcheck.sh`
-4. `docker compose run --rm job-hunt --dry-run` and inspect the output.
-5. Only once that looks right, schedule `scripts/run.sh` daily, and
-   optionally `scripts/send_digest.sh` a few hours later for the email.
-   Use `CLAUDE_PROVIDER=api` for any unattended run.
+See **[SCHEDULING.md](SCHEDULING.md)** for step-by-step setups: Synology NAS,
+cron on Linux/macOS/other NAS (`scripts/schedule.sh`), Windows Task Scheduler
+(`scripts/schedule.ps1`), GitHub Actions (no machine needed), or running it
+by hand. Do a dry run first: `bash scripts/run.sh --dry-run`.
 
 ## What you need to provide
 
@@ -158,8 +146,8 @@ than executes). Summary:
 - **Your profile** — `config/preferences.yaml` (name, contact, target
   titles) and every file in `profile/`.
 - **Companies to watch** — `config/sources.yaml`.
-- **Optional:** a private GitHub repo + deploy key (for git push), Adzuna
-  keys (keyword search), Resend key (email digest).
+- **Optional:** a private GitHub repo + deploy key (for git push; or set
+  `GIT_PUSH=false`), Adzuna keys (keyword search), Resend key (email digest).
 
 ## Known limitations
 

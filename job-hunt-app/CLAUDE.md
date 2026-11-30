@@ -52,6 +52,12 @@ docker compose run --rm job-hunt --dry-run
 docker compose run --rm job-hunt        # real run; needs ANTHROPIC_API_KEY, GITHUB_REPO, secrets/github_deploy_key
 ```
 
+Scheduling (see SCHEDULING.md): `scripts/run.sh` and
+`scripts/send_digest.sh` run via Docker or plain Python (`RUNNER=docker|native`,
+auto-detected); `scripts/schedule.sh` (cron) and `scripts/schedule.ps1`
+(Windows) install the daily schedule; `deploy/github-actions.yml` is a
+workflow template. `GIT_PUSH=false` turns off git commit/push.
+
 Environment/config sanity check (Docker, Python, git, SQLite writability,
 required `profile/`/`config/` files, presence of required env vars, network
 reachability to api.anthropic.com and Greenhouse):

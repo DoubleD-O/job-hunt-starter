@@ -17,7 +17,7 @@ to fill in.
 | `.claude/skills/tailor-resume/` | A Claude Code skill: paste a job description and it scores fit, then builds a tailored resume if the score is 70 or more. |
 | `.claude/skills/update-tracker/` | A Claude Code skill that turns `career/applications/applications.csv` into a Job Hunt HQ tracker page (pipeline with fit scores and statuses, plus a playbook tab) and publishes it as a private claude.ai artifact, updating the same link each time. |
 | `career/` | Your data: profile, evidence bank, known gaps, which base resume to use for which kind of role, the application tracker, message templates and resume folders. |
-| `job-hunt-app/` | Optional Python + Docker pipeline: finds jobs (Greenhouse, Lever, Adzuna), scores them with Claude, drafts and QA-checks resumes, writes a daily report and can email you a daily digest that links to your tracker. See `job-hunt-app/README.md`. |
+| `job-hunt-app/` | Optional Python + Docker pipeline: finds jobs (Greenhouse, Lever, Adzuna), scores them with Claude, drafts and QA-checks resumes, writes a daily report and can email you a daily digest that links to your tracker. Runs on a Synology NAS, any Linux/Mac/Windows machine, or GitHub Actions; see `job-hunt-app/SCHEDULING.md`. |
 
 ## Getting started (interactive use)
 

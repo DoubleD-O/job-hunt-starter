@@ -52,3 +52,16 @@ def test_validate_for_run_claude_code_provider_does_not_need_api_key(monkeypatch
 def test_load_yaml_raises_on_missing_file(tmp_path):
     with pytest.raises(FileNotFoundError):
         cfg._load_yaml(tmp_path / "does-not-exist.yaml")
+
+
+def test_git_push_false_drops_the_github_repo_warning(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
+    monkeypatch.setenv("RESEND_API_KEY", "key")
+    monkeypatch.setenv("EMAIL_TO", "you@example.com")
+    monkeypatch.delenv("GITHUB_REPO", raising=False)
+    monkeypatch.setenv("GIT_PUSH", "false")
+    settings = cfg.Settings.load()
+    assert settings.git_push is False
+    assert settings.validate_for_run(dry_run=False) == []
+    monkeypatch.setenv("GIT_PUSH", "true")
+    assert any("GITHUB_REPO" in p for p in cfg.Settings.load().validate_for_run(dry_run=False))
