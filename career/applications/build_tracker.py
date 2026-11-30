@@ -15,7 +15,8 @@ Status of each row:
 - the `status` column if it is filled in (Lead, Applied, Interviewing,
   Offer, Closed, Passed);
 - otherwise inferred from `resume_built`: "yes..." -> Applied (a built
-  resume counts as applied), "no..." -> Passed, empty -> Lead.
+  resume counts as applied), "no (pending..." / "no (ask before..." -> Lead
+  (waiting on the user's decision), other "no..." -> Passed, empty -> Lead.
 The `next_step`, `contacts` and `updated` columns are optional.
 """
 import argparse
@@ -47,6 +48,8 @@ def infer_status(row):
     built = (row.get("resume_built") or "").strip().lower()
     if built.startswith("yes"):
         return "Applied"
+    if built.startswith("no") and ("pending" in built[:40] or "ask before" in built[:40]):
+        return "Lead"  # still waiting on the user's build/pass decision
     if built.startswith("no") or built.startswith("not requested"):
         return "Passed"
     return "Lead"

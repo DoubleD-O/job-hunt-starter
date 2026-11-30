@@ -11,9 +11,11 @@ edits the CSV - update the row yourself (or ask Claude) after checking.
 How it decides (standard library only, one request per URL):
 - Greenhouse, Lever, Ashby and Workday links are checked against the job
   board's own public API, which says reliably whether the job still exists.
-- Any other link: 404/410 means CLOSED; a page saying the job is no longer
-  available means CLOSED; a normal page means OPEN; anything else (blocked,
-  login wall, JavaScript-only page, timeout) means CHECK MANUALLY.
+- Any other link: 404/410, or wording like "no longer accepting
+  applications" / "this vacancy has expired", means CLOSED. It's OPEN only
+  when the job title from the link appears on the page. Anything else
+  (blocked, login wall, JavaScript-only page, search page) means CHECK
+  MANUALLY - it never guesses OPEN.
 """
 import argparse
 import csv
@@ -29,13 +31,17 @@ HERE = Path(__file__).resolve().parent
 TIMEOUT = 15
 UA = "Mozilla/5.0 (compatible; job-hunt-starter posting check)"
 CLOSED_STATUSES = {"closed", "passed", "offer"}
-CLOSED_PHRASES = [
-    "no longer accepting applications", "no longer available", "no longer open",
-    "job has expired", "this job has been filled", "position has been filled",
-    "posting has closed", "job is closed", "this position is closed",
-    "job you are looking for", "page you are looking for doesn't exist",
-    "job not found", "position is no longer", "role has been filled",
-]
+CLOSED_PATTERNS = [re.compile(p) for p in (
+    r"no longer (accepting|taking) (applications|applicants|candidates)",
+    r"(job|vacancy|position|posting|role|listing|opening|advert)s? (is |are |was |were |has |have )?(now |been )?"
+    r"(no longer (available|active|open|live|listed|posted)|expired|closed|filled|removed|taken down|unpublished)",
+    r"(has|have|may have) (now )?(been )?(expired|filled|closed|removed|taken down)",
+    r"(job|position|page|posting) (was |is )?not found",
+    r"page you are looking for (doesn.?t|does not|no longer) exist",
+    r"applications? (are |is )?(now )?closed",
+)]
+STOPWORDS = {"senior", "lead", "with", "and", "the", "for", "job", "jobs", "apac", "asia", "singapore",
+             "remote", "based", "level", "team", "manager", "director"}
 
 
 def fetch(url, accept="text/html"):
@@ -98,21 +104,31 @@ def check(url):
             api = f"https://{host}/wday/cxs/{tenant}/{site_parts[-1]}/job/{'/'.join(parts[j + 1:])}"
             return by_api(api, "Workday")
 
-    # Anything else: fetch the page and look for signs it's closed.
+    # Anything else: fetch the page and look for evidence either way.
     code, final_url, body = fetch(url)
     if code in (404, 410):
         return "CLOSED", f"page returned {code}"
     if code != 200:
         return "CHECK MANUALLY", f"page returned {code or body} (blocked, login wall or unreachable)"
-    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body)).lower()
-    hit = next((p for p in CLOSED_PHRASES if p in text), None)
-    if hit:
-        return "CLOSED", f'page says "{hit}"'
-    if len(text) < 2000:
+    visible = re.sub(r"(?is)<(script|style|noscript)\b.*?</\1>", " ", body)
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", visible)).lower()
+    for pat in CLOSED_PATTERNS:
+        m = pat.search(text)
+        if m:
+            return "CLOSED", f'page says "{m.group(0)}"'
+    if len(text) < 1500:
         return "CHECK MANUALLY", "page is mostly empty (probably needs JavaScript)"
     if urllib.parse.urlparse(final_url).path.rstrip("/") != u.path.rstrip("/"):
         return "CHECK MANUALLY", f"redirected to {final_url} (often means the job was removed)"
-    return "OPEN", "page loads with no sign it's closed"
+    # Only call it OPEN with positive evidence: the job title from the link is on the page.
+    slug = re.sub(r"[^a-z]+", " ", urllib.parse.unquote(u.path).lower())
+    words = {w for w in slug.split() if len(w) >= 4 and w not in STOPWORDS}
+    if not words:
+        return "CHECK MANUALLY", "page loads, but the link has no job title to look for"
+    found = sum(w in text for w in words) / len(words)
+    if found < 0.6:
+        return "CHECK MANUALLY", "page loads, but the job title isn't on it (maybe a listing or search page)"
+    return "OPEN", "job title is on the page and nothing says it's closed"
 
 
 def rows_to_check(src):
