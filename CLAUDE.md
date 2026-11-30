@@ -1082,7 +1082,12 @@ Never lose the exact resume version used for an application.
 **The running log lives in `career/applications/applications.csv`** —
 append a row every time a new JD comes in, whether or not a resume was
 built. The columns are `company, role, fit_score, scale, resume_built,
-status, next_step, contacts, updated`. `status` is one of Lead, Applied,
+status, next_step, contacts, updated, date_applied, furthest_stage,
+source_url, folder`. `date_applied` (YYYY-MM-DD) and `furthest_stage`
+(none / screen / interview / final / offer, only ever moving forward) feed
+`career/applications/calibrate.py`, which reports whether fit scores predict
+real outcomes (the `application-outcomes` skill). `source_url` lets
+`career/applications/check_postings.py` check the posting is still open. `status` is one of Lead, Applied,
 Interviewing, Offer, Closed, Passed; leave it empty to infer it from
 `resume_built` (a built resume counts as Applied). When the user reports
 progress on a role, update its `status` / `next_step` / `contacts` /
@@ -1092,7 +1097,7 @@ The Job Hunt HQ tracker page is built from this file by
 `career/applications/build_tracker.py` and published as an Artifact by the
 `update-tracker` skill — run that skill after changing the CSV.
 
-## 15.2 Application Folder Structure (Aspirational)
+## 15.2 Application Folder Structure
 
 Prefer a structure similar to:
 
@@ -1106,7 +1111,6 @@ career/
         applications.csv
         Company_Role/
             job-description.md
-            fit-analysis.md
             interview-prep.md
             notes.md
 
@@ -1119,9 +1123,11 @@ career/
         master/
         targeted/
 
-**Status:** the top-level `career/` structure exists in this starter kit.
-The per-application subfolder (`applications/Company_Role/`) is optional —
-adopt it if you want that level of granularity.
+**Status:** in use. Each scored role gets a folder
+(`career/applications/<Company>_<Role>/`, recorded in the `folder` column)
+holding `job-description.md` (saved when the JD is scored), and later
+`interview-prep.md` (the `interview-prep` skill) and `notes.md` (interview
+feedback).
 
 ---
 

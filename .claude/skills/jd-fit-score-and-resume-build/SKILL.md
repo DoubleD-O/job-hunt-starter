@@ -20,15 +20,24 @@ profile is meaningless.
    `resume-mapping.md` for the company and role. If it was already scored or
    built, say so, point to the existing files and the earlier score, and
    don't log it again. Offer a refresh to the current wording rules instead.
-2. **Analyse** (CLAUDE.md § 5): company, function, seniority, location,
+2. **Check it's still open** when you have a link:
+   `python career/applications/check_postings.py <url>`. If it says CLOSED,
+   tell the user and stop unless they want to score it anyway. If it says
+   CHECK MANUALLY, mention it and carry on.
+3. **Save the job description** to
+   `career/applications/<Company>_<Role>/job-description.md` (short folder
+   name, no spaces, e.g. `Acme_SeniorFPAManager`), with the source URL and
+   today's date at the top. Postings disappear; interview prep needs the
+   exact text later.
+4. **Analyse** (CLAUDE.md § 5): company, function, seniority, location,
    MUST_HAVE vs preferred, repeated keywords, the hiring manager's likely
    priorities. Classify each requirement STRONG_MATCH / PARTIAL /
    TRANSFERABLE / GAP and map it to evidence in the career files. Never
    claim a requirement without evidence.
-3. **Score 0–100** (90+ exceptional, 80–89 strong, 70–79 good, 60–69
+5. **Score 0–100** (90+ exceptional, 80–89 strong, 70–79 good, 60–69
    stretch, <60 weak). Directional, never inflated because the user likes
    the role.
-4. **Self-challenge before presenting the score** (this is what makes the
+6. **Self-challenge before presenting the score** (this is what makes the
    scores trustworthy):
    - **Functional seat:** does the role sit in the user's function, or in a
      neighbouring one that uses similar tools? Overlapping deliverables
@@ -44,12 +53,15 @@ profile is meaningless.
      weaker fit; far below means likely screened out as overqualified.
    Use the challenged number, and say which 1–2 gaps drove any revision
    ("first pass ~72, revised to 66 because…").
-5. **Reply concisely:** headline (company – role: score/100, band), what
+7. **Reply concisely:** headline (company – role: score/100, band), what
    matches, top gaps, recommendation. If one fact the user could confirm
    would move the score, ask exactly that one targeted question.
-6. **Log** a row in `career/applications/applications.csv`: `company, role,
-   fit_score, scale, resume_built, status, next_step, contacts, updated`.
-   Use scale `0-100`. `resume_built` wording: `Yes` / `Yes (user override)` /
+8. **Log** a row in `career/applications/applications.csv`: `company, role,
+   fit_score, scale, resume_built, status, next_step, contacts, updated,
+   date_applied, furthest_stage, source_url, folder`. Use scale `0-100`;
+   fill `source_url` and `folder`; leave `date_applied` and
+   `furthest_stage` empty until the user applies (the
+   `application-outcomes` skill records those). `resume_built` wording: `Yes` / `Yes (user override)` /
    `No (pending user decision)` / `No (recommended pass)`. Leave `status`
    empty unless the user has told you where the application stands. Quote
    values containing commas, and check the file ends with a newline before
@@ -85,7 +97,8 @@ role, base used, score, and the claims deliberately NOT made). Then run the
 `update-tracker` skill so the Job Hunt HQ page reflects it.
 
 Finish with 1–2 sentences: what the resume leads with, what it deliberately
-doesn't claim, and one question that could make it stronger.
+doesn't claim, and one question that could make it stronger. When the
+user says they've applied, record it with `application-outcomes`.
 
 ## 5. Style of replies
 
