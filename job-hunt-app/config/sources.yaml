@@ -1,0 +1,84 @@
+# Job discovery source configuration.
+# Each source must respect its own terms of service and technical access
+# restrictions. Never enable a scraper/adapter that bypasses authentication,
+# CAPTCHAs, anti-bot systems, robots restrictions, or rate limits.
+
+sources:
+  greenhouse:
+    enabled: true
+    # Greenhouse's public job-board API: https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs
+    # board_token is the company slug used in their public job board URL.
+    # Add the board tokens of companies you want watched directly. Check
+    # each one returns a non-empty job list before adding it: some slugs
+    # 404, and some resolve to an unrelated company with the same name.
+    companies:
+      - anthropic
+      - stripe
+      - cloudflare
+      - datadog
+      - anaplan
+      - fireblocks
+      - klaviyo
+      - avepoint
+      - figma
+      - thetradedesk
+      - okta
+      - mongodb
+      - gitlab
+      - elastic
+      - twilio
+      - instacart
+      - brex
+      - gusto
+      - remotecom  # remote.com (global HR/EOR SaaS), not to be confused with "remote work"
+      - webflow
+      - asana
+      - airtable
+      - samsara
+
+  lever:
+    enabled: true
+    # Lever's public API: https://api.lever.co/v0/postings/{company}?mode=json
+    # Most companies aren't on Lever; check the URL returns postings first.
+    companies:
+      - palantir
+
+  ashby:
+    enabled: false
+    # Ashby's public job-board API - adapter not implemented yet (see
+    # app/discovery/ashby.py).
+    companies: []
+
+  workday:
+    enabled: false
+    # Workday adapter not implemented yet (see app/discovery/workday.py).
+    companies: []
+
+  search:
+    enabled: true
+    # Adzuna keyword search (see app/discovery/search.py): broad discovery
+    # not tied to a company list. Needs ADZUNA_APP_ID/ADZUNA_APP_KEY in .env
+    # (free at developer.adzuna.com).
+    #
+    # provider is informational only - there's one implementation
+    # (Adzuna) today; app/discovery/search.py doesn't branch on it.
+    provider: adzuna
+    country: sg  # Adzuna country code: gb, us, au, sg, in, de, ...
+
+    # Keyword queries (Adzuna's `what` param, relevance-ranked - do NOT
+    # sort by date). Keep this list short: Adzuna's free tier is ~1,000
+    # calls/month, and queries x max_pages = calls per run.
+    queries:
+      - finance director
+      - fp&a
+      - finance business partner
+      - revenue operations
+      - strategic finance
+      - commercial finance
+      - sales operations
+
+    # 7 queries x 1 page x 1 call = 7 calls/run. At one run/day that's
+    # ~210/month, leaving real headroom under the ~1,000/month free-tier
+    # ceiling for manual --test-source runs, retries, and future growth.
+    results_per_page: 50
+    max_pages: 1

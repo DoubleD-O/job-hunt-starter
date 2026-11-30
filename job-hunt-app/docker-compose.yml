@@ -1,0 +1,42 @@
+services:
+  job-hunt:
+    build: .
+    image: job-hunt:latest
+    container_name: job-hunt
+    restart: "no"  # your scheduler (cron, DSM, ...) controls execution, not Docker
+    env_file:
+      - .env
+    environment:
+      # Points git at the mounted deploy key so `git push` (a plain,
+      # non-interactive command the app runs via subprocess) can
+      # authenticate without a broader personal credential.
+      GIT_SSH_COMMAND: "ssh -i /run/secrets/github_deploy_key -o StrictHostKeyChecking=accept-new"
+      # See the claude_token.env volume mount below - config.py loads this
+      # file (if it exists) to pick up CLAUDE_CODE_OAUTH_TOKEN.
+      CLAUDE_TOKEN_FILE: "/run/secrets/claude_token.env"
+      # The container has no access to the host's ~/.gitconfig, so git has
+      # no author identity unless told one explicitly ("fatal: unable to
+      # auto-detect email address"). Git reads
+      # these env vars directly, no `git config` step needed.
+      GIT_AUTHOR_NAME: "Job Hunt Automation"
+      GIT_AUTHOR_EMAIL: "job-hunt-automation@localhost"
+      GIT_COMMITTER_NAME: "Job Hunt Automation"
+      GIT_COMMITTER_EMAIL: "job-hunt-automation@localhost"
+    working_dir: /repo/job-hunt-app
+    volumes:
+      # Mounts the WHOLE parent repo, not just this directory: git must
+      # see the real repo root (with .git) to commit/push, and to resolve
+      # job-hunt-app/ correctly as a subdirectory. Mounting only `.` hides
+      # .git; mounting .git at /app/.git makes git treat /app as the repo
+      # root and commit output/ to the wrong place.
+      - ..:/repo:rw
+      # The GitHub deploy key lives outside the repo (or in the gitignored
+      # ./secrets/ dir) - never commit it. See .env.example / README.
+      - ${GITHUB_SSH_KEY_HOST_PATH:-./secrets/github_deploy_key}:/run/secrets/github_deploy_key:ro
+      # Only relevant when CLAUDE_PROVIDER=claude_code (subscription-based -
+      # see app/claude_provider.py). A file containing
+      # CLAUDE_CODE_OAUTH_TOKEN=... from `claude setup-token`. config.py
+      # loads it via python-dotenv if CLAUDE_TOKEN_FILE points at it and it
+      # exists - harmless if this default path doesn't exist and you're
+      # using CLAUDE_PROVIDER=api instead.
+      - ${CLAUDE_TOKEN_ENV_HOST_PATH:-./secrets/claude_token.env}:/run/secrets/claude_token.env:ro

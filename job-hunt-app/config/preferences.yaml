@@ -1,0 +1,38 @@
+# Who you are and what you're looking for. EDIT THIS FILE FIRST.
+# Everything here is example data - replace it with your own.
+
+# Printed at the top of every generated resume.
+candidate:
+  name: Your Name
+  contact: City | you@example.com | +00 0000 0000 | linkedin.com/in/yourname
+
+# Cheap, free pre-filter on job titles (see app/database.py
+# get_unscored_jobs): a job whose title doesn't contain ANY of these
+# substrings (case-insensitive) is never sent to Claude for scoring.
+# Make this list cover every title you'd realistically apply for.
+target_titles:
+  - Finance Director
+  - Senior Finance Manager
+  - FP&A
+  - Finance Business Partner
+  - Strategic Finance
+  - Revenue Operations
+  - Sales Operations
+  - Strategy & Operations
+  - Business Operations
+
+# A job matching target_titles is still skipped if its title also contains
+# one of these. Useful because e.g. "FP&A" also matches
+# "Senior Engineer - Business Systems (FP&A)".
+exclude_titles:
+  - Engineer
+  - Technical Program Manager
+
+target_companies: []  # optional, e.g. ["Stripe", "Figma"]
+
+location:
+  base: Your City
+  allow_remote: true
+  allow_other_apac_hubs: false  # see profile/target-roles.md geography note
+
+timezone: Asia/Singapore  # any tz database name, e.g. Europe/London

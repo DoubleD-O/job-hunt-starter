@@ -1,0 +1,21 @@
+# Job scoring weights and thresholds. Weights must sum to 100.
+
+weights:
+  role_fit: 25
+  experience_fit: 25
+  seniority_fit: 15
+  industry_fit: 10
+  geography: 10
+  skills: 10
+  compensation_attractiveness: 5
+
+classification_thresholds:
+  priority: 90   # 90-100
+  apply: 80      # 80-89
+  consider: 70   # 70-79
+  stretch: 60    # 60-69
+  # below 60 = ignore
+
+# Jobs scoring >= this threshold get a resume auto-generated without asking
+# first (matches the top-level CLAUDE.md standing rule).
+auto_build_threshold: 70
