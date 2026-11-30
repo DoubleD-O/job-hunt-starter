@@ -1,6 +1,6 @@
 ---
 name: update-tracker
-description: Rebuild the Job Hunt HQ tracker page from career/applications/applications.csv and publish it as a claude.ai Artifact, updating the same link every time. Use when the user says "update my tracker", "refresh the HQ", after logging new applications, or when a scheduled task runs this skill.
+description: Rebuild the Job Hunt HQ tracker page from career/applications/applications.csv and publish it as a claude.ai Artifact, updating the same link every time. Use when the user says "update my tracker" or "refresh the HQ", says yes to a refresh another skill offered, or when a scheduled task runs this skill. Publishing needs one of those; never run it unprompted.
 ---
 
 1. **Build the page.** Run:

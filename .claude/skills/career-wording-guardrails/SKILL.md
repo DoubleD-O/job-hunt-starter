@@ -47,6 +47,10 @@ convert a gap into claimed experience.
 ## When facts conflict or change
 
 Flag the conflict and ask which version is right; never silently choose.
+Until the user answers, follow the most recent dated entry (rules often get
+relaxed or tightened over time), and say which one you used. Once they
+answer, remove or update the outdated entry so the files don't contradict
+themselves.
 When the user confirms a new fact or wording rule, write it to the right
 `career/` file (wording rules go in the candidate profile's "Wording
 cautions") so it applies to every later draft.

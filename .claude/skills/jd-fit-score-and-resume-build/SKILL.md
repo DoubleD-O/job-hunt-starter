@@ -16,18 +16,23 @@ profile is meaningless.
 
 ## 1. On every pasted JD
 
-1. **Check for a repost first.** Search `applications.csv` and
-   `resume-mapping.md` for the company and role. If it was already scored or
-   built, say so, point to the existing files and the earlier score, and
-   don't log it again. Offer a refresh to the current wording rules instead.
+1. **Check for a repost first.** Search `applications.csv`, the saved
+   `job-description.md` files and `resume-mapping.md` for the company and
+   role. Agency postings often hide the client, so also search for the
+   recruiter's name, the agency, and any licence or registration number in
+   the JD. If it was already scored or built, say so, point to the existing
+   files and the earlier score, and don't log it again (offer a refresh to
+   the current wording rules instead). If it's a different role from the
+   same recruiter, mention the earlier one and how it went.
 2. **Check it's still open** when you have a link:
    `python career/applications/check_postings.py <url>`. If it says CLOSED,
    tell the user and stop unless they want to score it anyway. If it says
    CHECK MANUALLY, mention it and carry on.
 3. **Save the job description** to
    `career/applications/<Company>_<Role>/job-description.md` (short folder
-   name, no spaces, e.g. `Acme_SeniorFPAManager`), with the source URL and
-   today's date at the top. Postings disappear; interview prep needs the
+   name, no spaces, e.g. `Acme_SeniorFPAManager`; for an agency posting
+   with a hidden client, use the agency name), with the source URL (or
+   "Source: pasted, no link") and today's date at the top. Postings disappear; interview prep needs the
    exact text later.
 4. **Analyse** (CLAUDE.md § 5): company, function, seniority, location,
    MUST_HAVE vs preferred, repeated keywords, the hiring manager's likely
@@ -59,7 +64,9 @@ profile is meaningless.
 8. **Log** a row in `career/applications/applications.csv`: `company, role,
    fit_score, scale, resume_built, status, next_step, contacts, updated,
    date_applied, furthest_stage, source_url, folder`. Use scale `0-100`;
-   fill `source_url` and `folder`; leave `date_applied` and
+   fill `folder`, and `source_url` when there's a link (leave it empty for
+   a pasted JD); set `updated` to today's date (e.g. `3 Dec`); leave
+   `date_applied` and
    `furthest_stage` empty until the user applies (the
    `application-outcomes` skill records those). `resume_built` wording: `Yes` / `Yes (user override)` /
    `No (pending user decision)` / `No (recommended pass)`. Leave `status`
@@ -93,8 +100,10 @@ unchanged. Keep the header to one line when rendered.
 
 Save the .docx and .pdf to `career/resumes/targeted/`, verify them, update
 `applications.csv`, and add an entry to `career/resume-mapping.md` (company,
-role, base used, score, and the claims deliberately NOT made). Then run the
-`update-tracker` skill so the Job Hunt HQ page reflects it.
+role, base used, score, and the claims deliberately NOT made). Then offer to
+refresh the Job Hunt HQ page with the `update-tracker` skill; it publishes
+an artifact, so run it only when the user says yes (or a scheduled task
+runs it).
 
 Finish with 1–2 sentences: what the resume leads with, what it deliberately
 doesn't claim, and one question that could make it stronger. When the

@@ -28,7 +28,8 @@ Then:
   (`career/applications/<Company>_<Role>/notes.md`): questions asked, strong
   and weak answers, concerns raised, next steps (CLAUDE.md § 14.2). Never
   change the career profile on an interviewer's opinion alone.
-- Run the `update-tracker` skill so the Job Hunt HQ page reflects it.
+- Offer to refresh the Job Hunt HQ page with the `update-tracker` skill
+  (it publishes an artifact, so only on the user's yes).
 
 ## Calibration report
 
