@@ -220,7 +220,7 @@ def run(dry_run: bool, limit: int | None = None) -> int:
     if dry_run:
         log.info("dry-run: not saving daily email digest")
     else:
-        digest_path = save_pending_digest(summary, cfg.OUTPUT_DIR)
+        digest_path = save_pending_digest(summary, cfg.OUTPUT_DIR, settings.tracker_url)
         log.info("saved pending email digest: %s", digest_path)
 
     # --- Git commit/push ---

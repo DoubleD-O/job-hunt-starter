@@ -70,6 +70,7 @@ class Settings:
     resend_api_key: str | None = None
     email_to: str | None = None
     email_from: str = DEFAULT_EMAIL_FROM
+    tracker_url: str | None = None
 
     @classmethod
     def load(cls) -> "Settings":
@@ -89,6 +90,7 @@ class Settings:
             resend_api_key=os.environ.get("RESEND_API_KEY"),
             email_to=os.environ.get("EMAIL_TO"),
             email_from=os.environ.get("EMAIL_FROM", DEFAULT_EMAIL_FROM),
+            tracker_url=os.environ.get("TRACKER_URL") or None,
         )
 
     def validate_for_run(self, dry_run: bool = False) -> list[str]:

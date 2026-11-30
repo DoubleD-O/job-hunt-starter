@@ -1081,10 +1081,16 @@ Never lose the exact resume version used for an application.
 
 **The running log lives in `career/applications/applications.csv`** —
 append a row every time a new JD comes in, whether or not a resume was
-built. The current columns are `company, role, fit_score, scale,
-resume_built`; feel free to add more of the recommended fields above as
-columns if/when that data starts getting captured (job URL, date applied,
-status, etc.).
+built. The columns are `company, role, fit_score, scale, resume_built,
+status, next_step, contacts, updated`. `status` is one of Lead, Applied,
+Interviewing, Offer, Closed, Passed; leave it empty to infer it from
+`resume_built` (a built resume counts as Applied). When the user reports
+progress on a role, update its `status` / `next_step` / `contacts` /
+`updated` cells. Quote any value that contains a comma.
+
+The Job Hunt HQ tracker page is built from this file by
+`career/applications/build_tracker.py` and published as an Artifact by the
+`update-tracker` skill — run that skill after changing the CSV.
 
 ## 15.2 Application Folder Structure (Aspirational)
 

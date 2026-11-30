@@ -15,8 +15,9 @@ to fill in.
 |---|---|
 | `CLAUDE.md` | The methodology Claude follows: accuracy rules, how to analyse a job description, the 0–100 fit score, resume and ATS rules, cover letters, outreach, interview prep, tracking. |
 | `.claude/skills/tailor-resume/` | A Claude Code skill: paste a job description and it scores fit, then builds a tailored resume if the score is 70 or more. |
+| `.claude/skills/update-tracker/` | A Claude Code skill that turns `career/applications/applications.csv` into a Job Hunt HQ tracker page (pipeline with fit scores and statuses, plus a playbook tab) and publishes it as a private claude.ai artifact, updating the same link each time. |
 | `career/` | Your data: profile, evidence bank, known gaps, which base resume to use for which kind of role, the application tracker, message templates and resume folders. |
-| `job-hunt-app/` | Optional Python + Docker pipeline: finds jobs (Greenhouse, Lever, Adzuna), scores them with Claude, drafts and QA-checks resumes, writes a daily report and can email you a digest. See `job-hunt-app/README.md`. |
+| `job-hunt-app/` | Optional Python + Docker pipeline: finds jobs (Greenhouse, Lever, Adzuna), scores them with Claude, drafts and QA-checks resumes, writes a daily report and can email you a daily digest that links to your tracker. See `job-hunt-app/README.md`. |
 
 ## Getting started (interactive use)
 
@@ -32,6 +33,11 @@ to fill in.
 4. Paste a job description into Claude Code. It analyses the role, scores
    your fit, argues against its own score, and builds a tailored resume if
    the fit is strong.
+
+5. Say "update my tracker" to build and publish your Job Hunt HQ page.
+   To keep it fresh automatically, add a scheduled task in the Claude
+   desktop app (for example every morning) with the prompt "Run the
+   update-tracker skill".
 
 Building .docx/.pdf resumes needs Python and LibreOffice (`soffice`)
 installed. See CLAUDE.md § 11.

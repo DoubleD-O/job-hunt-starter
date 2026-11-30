@@ -124,3 +124,16 @@ def test_load_pending_digest_missing_returns_none(tmp_path):
 
 def test_clear_pending_digest_missing_file_does_not_raise(tmp_path):
     clear_pending_digest(tmp_path, date(2026, 10, 9))  # must not raise
+
+
+def test_render_email_html_links_tracker_only_when_configured():
+    summary = RunSummary(run_date=date(2026, 10, 9), started_at="", finished_at="")
+    assert "tracker" not in render_email_html(summary).lower()
+    html = render_email_html(summary, tracker_url="https://claude.ai/artifact/abc")
+    assert '<a href="https://claude.ai/artifact/abc">' in html
+
+
+def test_save_pending_digest_carries_tracker_link(tmp_path):
+    summary = RunSummary(run_date=date(2026, 10, 9), started_at="", finished_at="")
+    save_pending_digest(summary, tmp_path, tracker_url="https://claude.ai/artifact/abc")
+    assert "https://claude.ai/artifact/abc" in load_pending_digest(tmp_path, date(2026, 10, 9))["html"]

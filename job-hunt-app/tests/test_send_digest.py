@@ -60,3 +60,21 @@ def test_main_send_failure_keeps_digest_for_retry(mock_send_email, tmp_path, mon
 
     assert exit_code == 1
     assert load_pending_digest(tmp_path / "output", today) is not None
+
+
+@patch("app.send_digest.send_email")
+def test_test_flag_sends_test_email_without_a_pending_digest(mock_send_email, tmp_path, monkeypatch):
+    _setup(tmp_path, monkeypatch)
+    monkeypatch.setenv("TRACKER_URL", "https://claude.ai/artifact/abc")
+    mock_send_email.return_value = True
+    assert send_digest.main(["--test"]) == 0
+    _, _, _, subject, html = mock_send_email.call_args.args
+    assert subject == "Job Hunt: test email"
+    assert "https://claude.ai/artifact/abc" in html
+
+
+@patch("app.send_digest.send_email")
+def test_test_flag_reports_failure(mock_send_email, tmp_path, monkeypatch):
+    _setup(tmp_path, monkeypatch)
+    mock_send_email.return_value = False
+    assert send_digest.main(["--test"]) == 1

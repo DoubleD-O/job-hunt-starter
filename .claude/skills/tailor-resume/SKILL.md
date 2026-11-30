@@ -12,6 +12,6 @@ This wraps the standing workflow already defined in `CLAUDE.md` — read that fi
    - **< 70**: report the score and reasoning first; only build the resume if the user confirms they want to proceed.
 4. **Save new tailored resumes to `career/resumes/targeted/`** using the naming convention in `CLAUDE.md` § 11.3: `<Your_Name>_Resume_<Company>.docx` and `<Your Name> - Resume - <Year> - <Company>.pdf`.
 5. **Never invent** employers, titles, dates, metrics, or scope not evidenced in `career/career-evidence.md` — use `[METRIC NEEDED]` rather than estimating.
-6. **Log the application** in `career/applications/applications.csv` if the user confirms they're applying, and update `career/resume-mapping.md` if this resume establishes a new archetype worth reusing.
+6. **Log the application** in `career/applications/applications.csv` if the user confirms they're applying, and update `career/resume-mapping.md` if this resume establishes a new archetype worth reusing. Then run the `update-tracker` skill so the Job Hunt HQ page reflects it.
 
 If a tailored cover letter or outreach message is also wanted, use the matching template in `career/templates/` and the rules in `CLAUDE.md` § 12–13.

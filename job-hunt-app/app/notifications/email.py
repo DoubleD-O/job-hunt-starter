@@ -57,7 +57,7 @@ def render_email_subject(summary: RunSummary) -> str:
     )
 
 
-def render_email_html(summary: RunSummary) -> str:
+def render_email_html(summary: RunSummary, tracker_url: str | None = None) -> str:
     sections: list[str] = [
         f"<h2>Job Hunt &mdash; {summary.run_date.isoformat()}</h2>",
         "<p>"
@@ -78,6 +78,9 @@ def render_email_html(summary: RunSummary) -> str:
 
     if not (summary.priority or summary.apply or summary.consider):
         sections.append("<p>No Priority/Apply/Consider opportunities from this run.</p>")
+
+    if tracker_url:
+        sections.append(f"<p><a href=\"{tracker_url}\">Open your Job Hunt HQ tracker</a></p>")
 
     return "\n".join(sections)
 
@@ -117,7 +120,7 @@ def _pending_digest_path(output_dir: Path, run_date: date) -> Path:
     return output_dir / PENDING_DIGEST_SUBDIR / f"{run_date.isoformat()}.json"
 
 
-def save_pending_digest(summary: RunSummary, output_dir: Path) -> Path:
+def save_pending_digest(summary: RunSummary, output_dir: Path, tracker_url: str | None = None) -> Path:
     """Renders today's digest and writes it to disk for app/send_digest.py
     (run by a separate, later-in-the-day scheduled task) to pick up and
     send - see this module's docstring for why sending is split from the
@@ -128,7 +131,7 @@ def save_pending_digest(summary: RunSummary, output_dir: Path) -> Path:
         json.dumps({
             "run_date": summary.run_date.isoformat(),
             "subject": render_email_subject(summary),
-            "html": render_email_html(summary),
+            "html": render_email_html(summary, tracker_url),
         }),
         encoding="utf-8",
     )

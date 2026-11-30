@@ -106,7 +106,40 @@ prints secret values.
 3. Set `GITHUB_REPO` in `.env` to the repo's SSH URL.
 4. `git init && git remote add origin <ssh-url> && git add -A && git commit -m "Initial commit" && git push -u origin master`
 
-## Scheduling it
+## Daily email digest
+
+Each run saves a short email: how many jobs were found and scored, and links
+to the Priority / Apply / Consider roles with their fit scores. A second
+scheduled step sends it, so the email can land in the morning even if the
+pipeline runs overnight.
+
+1. Sign up at [resend.com](https://resend.com) (free) **with the address you
+   want the email sent to**. The free sender (`onboarding@resend.dev`) only
+   delivers to the address the account was created with.
+2. Create an API key and add it to `.env`:
+   ```
+   RESEND_API_KEY=re_...
+   EMAIL_TO=you@example.com
+   TRACKER_URL=https://claude.ai/artifact/...   # optional, see below
+   ```
+3. Check it works:
+   ```bash
+   python -m app.send_digest --test
+   ```
+4. Schedule `scripts/run.sh` (the pipeline, e.g. 01:00) and
+   `scripts/send_digest.sh` (the email, e.g. 07:00). Example crontab:
+   ```
+   0 1 * * * bash /path/to/job-hunt-starter/job-hunt-app/scripts/run.sh >> /path/to/job-hunt-starter/job-hunt-app/logs/cron.log 2>&1
+   0 7 * * * bash /path/to/job-hunt-starter/job-hunt-app/scripts/send_digest.sh >> /path/to/job-hunt-starter/job-hunt-app/logs/cron.log 2>&1
+   ```
+   No Docker? Run `python -m app.runner` and `python -m app.send_digest`
+   from this folder (with the venv's python) on the same schedule instead.
+
+**Linking the tracker.** If you publish your Job Hunt HQ tracker as a
+claude.ai artifact (the `update-tracker` skill at the repo root does this),
+put its link in `TRACKER_URL` and every email ends with a link to it.
+
+
 
 See `scripts/install.sh` for a step-by-step walkthrough (it explains rather
 than executes). Summary:
