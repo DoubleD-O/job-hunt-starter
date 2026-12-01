@@ -99,6 +99,8 @@ def build(src, out, title, eyebrow):
 PAGE = r"""<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>__TITLE__</title>
+<meta name="generator" content="job-hunt-starter by DoubleD-O - https://github.com/DoubleD-O/job-hunt-starter">
+<!-- Built with job-hunt-starter, originally created by DoubleD-O: https://github.com/DoubleD-O -->
 <style>
 :root{--ink:#18212b;--mut:#6b7684;--line:#dfe3e8;--bg:#f4f6f8;--card:#fff;--head:#eceff3;--hov:#fafbfc;--navy:#2b4a82;--green:#1f7a4d;--amber:#a05a00;--red:#a03232;--violet:#5b3fa0;--t-green:#dff2e7;--t-navy:#e3eaf7;--t-amber:#fbefd9;--t-violet:#ece6f7;--t-red:#f7e1e1;--t-grey:#e6eaef}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6eaef;--mut:#9aa5b1;--line:#2c3540;--bg:#12171d;--card:#1a2129;--head:#202833;--hov:#202833;--navy:#8fb0ec;--green:#6fd19c;--amber:#f0b25c;--red:#f08a8a;--violet:#bba5f0;--t-green:#16332a;--t-navy:#1d2a44;--t-amber:#3a2c14;--t-violet:#2a2340;--t-red:#3b1e1e;--t-grey:#26303b}}
