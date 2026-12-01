@@ -60,8 +60,9 @@ Handy scripts (standard-library Python, no install):
 `career/applications/calibrate.py` (do your scores predict interviews?),
 `career/applications/build_tracker.py` (the HQ page).
 
-Building .docx/.pdf resumes needs Python and LibreOffice (`soffice`)
-installed. See CLAUDE.md § 11.
+Building .docx/.pdf resumes needs Python, plus LibreOffice (`soffice`) or,
+on Windows, Microsoft Word. See CLAUDE.md § 11 and the
+`resume-docx-build-pipeline` skill.
 
 ## Skills
 

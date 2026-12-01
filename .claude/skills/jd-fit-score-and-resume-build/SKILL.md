@@ -17,13 +17,17 @@ profile is meaningless.
 ## 1. On every pasted JD
 
 1. **Check for a repost first.** Search `applications.csv`, the saved
-   `job-description.md` files and `resume-mapping.md` for the company and
-   role. Agency postings often hide the client, so also search for the
-   recruiter's name, the agency, and any licence or registration number in
-   the JD. If it was already scored or built, say so, point to the existing
-   files and the earlier score, and don't log it again (offer a refresh to
-   the current wording rules instead). If it's a different role from the
-   same recruiter, mention the earlier one and how it went.
+   `job-description.md` files, `resume-mapping.md` and (if it exists)
+   `career/applications/job_discoveries.csv` for the company and role, and
+   for the link or any job reference number in it (older rows may have an
+   empty `source_url`). Agency postings often hide the client, so also
+   search for the recruiter's name, the agency, and any licence or
+   registration number in the JD. If it was already scored or built, say
+   so, point to the existing files and the earlier score, and don't add a
+   new row. If the career files have gained evidence since that row was
+   scored, re-score and say why the number moved, then offer a rebuild
+   (see § 4 for how to record it). If it's a different role from the same
+   recruiter, mention the earlier one and how it went.
 2. **Check it's still open** when you have a link:
    `python career/applications/check_postings.py <url>`. If it says CLOSED,
    tell the user and stop unless they want to score it anyway. If it says
@@ -32,8 +36,8 @@ profile is meaningless.
    `career/applications/<Company>_<Role>/job-description.md` (short folder
    name, no spaces, e.g. `Acme_SeniorFPAManager`; for an agency posting
    with a hidden client, use the agency name), with the source URL (or
-   "Source: pasted, no link") and today's date at the top. Postings disappear; interview prep needs the
-   exact text later.
+   "Source: pasted, no link") and today's date at the top. Postings
+   disappear; interview prep needs the exact text later.
 4. **Analyse** (CLAUDE.md § 5): company, function, seniority, location,
    MUST_HAVE vs preferred, repeated keywords, the hiring manager's likely
    priorities. Classify each requirement STRONG_MATCH / PARTIAL /
@@ -65,11 +69,11 @@ profile is meaningless.
    fit_score, scale, resume_built, status, next_step, contacts, updated,
    date_applied, furthest_stage, source_url, folder`. Use scale `0-100`;
    fill `folder`, and `source_url` when there's a link (leave it empty for
-   a pasted JD); set `updated` to today's date (e.g. `3 Dec`); leave
-   `date_applied` and
-   `furthest_stage` empty until the user applies (the
-   `application-outcomes` skill records those). `resume_built` wording: `Yes` / `Yes (user override)` /
-   `No (pending user decision)` / `No (recommended pass)`. Leave `status`
+   a pasted JD); set `updated` to today's date as YYYY-MM-DD; leave
+   `date_applied` and `furthest_stage` empty until the user applies (the
+   `application-outcomes` skill records those). `resume_built` wording:
+   `Yes` / `Yes (user override)` / `No (pending user decision)` /
+   `No (recommended pass)` / `No (user pass YYYY-MM-DD)`. Leave `status`
    empty unless the user has told you where the application stands. Quote
    values containing commas, and check the file ends with a newline before
    appending (a missing newline merges two rows).
@@ -93,13 +97,18 @@ from the file currently in the folder: the user may edit resumes in Word
 between sessions.
 
 Do the full bullet-by-bullet pass in CLAUDE.md § 9.2, not just the header,
-summary and competencies. Keep titles, dates, employers and metrics
+summary and competencies. Re-check **every** bullet you keep against
+`career/career-evidence.md`, not only the ones you rewrite: a base resume
+can carry an old mistake, and a kept bullet repeats it. Fix it in the new
+resume and tell the user which base file still has the error. Keep titles, dates, employers and metrics
 unchanged. Keep the header to one line when rendered.
 
 ## 4. After the build
 
 Save the .docx and .pdf to `career/resumes/targeted/`, verify them, update
-`applications.csv`, and add an entry to `career/resume-mapping.md` (company,
+`applications.csv` (for a rebuild of a repost, update the existing row
+instead of adding one: new `fit_score`, and note the rebuild in
+`resume_built`, e.g. `Yes (rebuilt 2026-12-01, was 71)`), and add an entry to `career/resume-mapping.md` (company,
 role, base used, score, and the claims deliberately NOT made). Then offer to
 refresh the Job Hunt HQ page with the `update-tracker` skill; it publishes
 an artifact, so run it only when the user says yes (or a scheduled task

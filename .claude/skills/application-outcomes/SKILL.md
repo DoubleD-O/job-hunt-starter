@@ -18,7 +18,7 @@ role; ask if more than one matches) and update:
 | `date_applied` | ISO date (YYYY-MM-DD) the user applied. Ask if unknown; never guess. |
 | `furthest_stage` | Highest stage reached so far: `none`, `screen` (recruiter/HR call), `interview` (hiring manager or panel), `final`, `offer`. Only ever move it forward. |
 | `status` | Lead / Applied / Interviewing / Offer / Closed / Passed |
-| `next_step`, `contacts`, `updated` | What happens next, who's involved, today's date (e.g. "3 Dec") |
+| `next_step`, `contacts`, `updated` | What happens next, who's involved, today's date as YYYY-MM-DD |
 
 A rejection or silence sets `status` to Closed but leaves `furthest_stage`
 where it got to: a rejection after the final round is still `final`.
